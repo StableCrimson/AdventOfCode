@@ -3,16 +3,16 @@ from typing import Tuple, List
 
 script_dir = Path(__file__).parent
 
-with open(script_dir / 'input.txt') as f:
-  lines = [line.strip() for line in f.readlines()]
+with open(script_dir / "input.txt") as f:
+  lines = [line.strip() for line in f]
 
   ranges = []
 
   for line in lines:
-    if line == '':
+    if line == "":
       break
 
-    start, end = line.split('-')
+    start, end = line.split("-")
     ranges.append((int(start), int(end)))
 
 
@@ -42,11 +42,9 @@ def collapse_all_ranges(ranges: List[Tuple[int, int]]):
 
   # `done` is set if we can iterate all of the ranges and detect no overlaps
   while not done:
-
     removed_index = -1
 
     for i in range(len(ranges) - 1):
-
       if removed_index != -1:
         del ranges[removed_index]
         break
@@ -59,7 +57,6 @@ def collapse_all_ranges(ranges: List[Tuple[int, int]]):
           break
 
     else:
-
       if removed_index != -1:
         del ranges[removed_index]
         break

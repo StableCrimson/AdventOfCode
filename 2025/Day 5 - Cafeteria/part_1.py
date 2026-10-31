@@ -2,8 +2,8 @@ from pathlib import Path
 
 script_dir = Path(__file__).parent
 
-with open(script_dir / 'input.txt') as f:
-  lines = [line.strip() for line in f.readlines()]
+with open(script_dir / "input.txt") as f:
+  lines = [line.strip() for line in f]
 
   recorded_all_ranges = False
 
@@ -11,12 +11,12 @@ with open(script_dir / 'input.txt') as f:
   records = []
 
   for line in lines:
-    if line == '':
+    if line == "":
       recorded_all_ranges = True
       continue
 
     if not recorded_all_ranges:
-      start, end = line.split('-')
+      start, end = line.split("-")
       ranges.append((int(start), int(end)))
     else:
       records.append(int(line))
@@ -27,8 +27,7 @@ total_safe = 0
 
 for record in records:
   if any(start <= record <= end for start, end in ranges):
-    print(f'record {record} is safe')
+    print(f"record {record} is safe")
     total_safe += 1
 
 print(total_safe)
-

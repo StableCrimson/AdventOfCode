@@ -2,12 +2,12 @@ from pathlib import Path
 
 script_dir = Path(__file__).parent
 
-with open(script_dir / 'input.txt') as f:
+with open(script_dir / "input.txt") as f:
   lines = f.readlines()
   turns = []
 
   for line in lines:
-    if line.startswith('L'):
+    if line.startswith("L"):
       turns.append(int(line[1:]) * -1)
     else:
       turns.append(int(line[1:]))
@@ -16,7 +16,6 @@ dial = 50
 num_zeroes = 0
 
 for turn in turns:
-
   start_at_zero = dial == 0
   partial_turn = turn % 100
 
@@ -39,12 +38,11 @@ for turn in turns:
   elif dial < 0:
     dial += 100
 
-    # If we'ere starting at zero, than ANY left turn will make a wraparound
+    # If we're starting at zero, then ANY left turn will make a wraparound
     # So not having this check would make us double-count
     if not start_at_zero:
       num_zeroes += 1
   elif dial == 0 and not start_at_zero:
-      num_zeroes += 1
+    num_zeroes += 1
 
 print(dial, num_zeroes)
-

@@ -3,8 +3,8 @@ from typing import List
 
 script_dir = Path(__file__).parent
 
-with open(script_dir / 'input.txt') as f:
-  raw_data = [line.strip().split() for line in f.readlines()]
+with open(script_dir / "input.txt") as f:
+  raw_data = [line.strip().split() for line in f]
   problems = []
 
   for i in range(len(raw_data[0])):
@@ -16,12 +16,13 @@ def solve(problem: List[str]) -> int:
   total = int(problem[0])
 
   for i in range(1, len(problem[:-1])):
-    if operator == '+':
+    if operator == "+":
       total += int(problem[i])
     else:
       total *= int(problem[i])
-      
+
   return total
+
 
 total = 0
 
