@@ -8,27 +8,26 @@ with open(script_dir / "input.txt") as f:
 
 def try_resolve_pattern(pattern: str, barcode: str) -> str | None:
 
-  allowed_values = {}
+  resolved_values = list(pattern)
 
   for i, ins in enumerate(pattern):
     if ins != "?":
-      allowed_values.update({i: ins})
+      resolved_values[i] = ins
 
   for i, element in enumerate(barcode):
     ins_index = i % len(pattern)
-    allowed = allowed_values.get(ins_index)
 
     # Literal element, wildcard in the pattern, resolve wildcard as this literal
-    if element != "?" and allowed is None:
-      allowed_values.update({ins_index: element})
+    if element != "?" and resolved_values[ins_index] == "?":
+      resolved_values[ins_index] = element
       continue
 
     # Literal element doesn't match the allowed values,
     # this pattern cannot represent the barcode
-    if element != "?" and element != allowed:
+    if element != "?" and element != resolved_values[ins_index]:
       return None
 
-  return "".join([allowed_values.get(i, "?") for i in range(len(pattern))])
+  return "".join(resolved_values)
 
 
 pattern = None
