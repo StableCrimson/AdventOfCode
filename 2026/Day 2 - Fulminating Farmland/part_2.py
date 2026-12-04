@@ -15,7 +15,7 @@ waypoint_counts = Counter(program)
 optimized_program = []
 
 """
-We can just place blocks of wawypoints without analyzing the program in-depth because,
+We can just place blocks of waypoints without analyzing the program in-depth because,
 given some starting waypoint x, we know that the longest next step would be back to itself.
 
 So we can count how many times x appears in the program (n), and then place a block of length n
