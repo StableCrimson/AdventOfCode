@@ -10,7 +10,6 @@ class Microwave:
   display: str = "0"
 
   def press_button(self, button: str):
-    button = button[1:-1]  # Remove brackets
 
     if button == "bksp":
       if self.display != "0":
@@ -63,9 +62,6 @@ class Microwave:
 
 
 with open(script_dir / "input.txt") as f:
-  buttons = f.read().strip().split()
+  buttons = [button[1:-1] for button in f.read().strip().split()]
 
-microwave = Microwave(buttons)
-
-print(buttons)
-print(sum([int(num) for num in microwave.find_unique_numbers(3)]))
+print(sum([int(num) for num in Microwave(buttons).find_unique_numbers(3)]))
