@@ -1,12 +1,8 @@
-from dataclasses import dataclass
+import sys
 from pathlib import Path
 
-
-@dataclass
-class Point:
-  x: int
-  y: int
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import Point, Vector
 
 script_dir = Path(__file__).parent
 
@@ -41,8 +37,8 @@ for row_idx in range(len(grid[0])):
       if top_left.y + dist > len(grid) - 1:
         continue
 
-      bottom_left = Point(top_left.x, top_left.y + dist)
-      bottom_right = Point(top_right.x, top_right.y + dist)
+      bottom_left = top_left.from_transform(Vector(0, dist))
+      bottom_right = top_right.from_transform(Vector(0, dist))
 
       if bottom_left in tree_coords and bottom_right in tree_coords:
         squares_found += 1

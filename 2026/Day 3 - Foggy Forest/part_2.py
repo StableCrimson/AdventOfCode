@@ -1,55 +1,8 @@
-import math
-from dataclasses import dataclass
+import sys
 from pathlib import Path
-from typing import Self
 
-
-@dataclass
-class Vector[T: (int, float)]:
-  x: T
-  y: T
-
-  def magnitude(self, other: Self) -> float:
-    return math.sqrt((self.x - other.x) ** 2 + (self.y - other.y) ** 2)
-
-  def rotate_90_clockwise(self) -> "Vector[T]":
-    return Vector(self.y, -self.x)
-
-  def __add__(self, other):
-    return Vector(self.x + other.x, self.y + other.y)
-
-  def __str__(self) -> str:
-    return f"[{self.x}, {self.y}]"
-
-  def __eq__(self, other) -> bool:
-    return self.x == other.x and self.y == other.y
-
-
-@dataclass
-class Point[T: (int, float)]:
-  x: T
-  y: T
-
-  def distance(self, other: Self) -> float:
-    return math.sqrt((self.x - other.x) ** 2 + (self.y - other.y) ** 2)
-
-  def in_grid_bounds(self, grid: list[list[str]]) -> bool:
-    if self.x < 0 or self.x >= len(grid[0]):
-      return False
-
-    return self.y >= 0 and self.y < len(grid)
-
-  def from_transform(self, vec: Vector[T]) -> "Point[T]":
-    # NOTE: Subtracting because screenspace coords
-    # Lower y = higher up
-    return Point(self.x + vec.x, self.y - vec.y)
-
-  def __str__(self) -> str:
-    return f"({self.x}, {self.y})"
-
-  def __eq__(self, other) -> bool:
-    return self.x == other.x and self.y == other.y
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import Point, Vector
 
 script_dir = Path(__file__).parent
 
@@ -71,7 +24,8 @@ for point_a in tree_coords:
   ]
 
   for point_b in upper_rightmost_points:
-    transform = Vector(abs(point_b.x - point_a.x), abs(point_b.y - point_a.y))
+    # NOTE: Negating dy because we're using screenspace coords
+    transform = Vector(abs(point_b.x - point_a.x), -abs(point_b.y - point_a.y))
     transform = transform.rotate_90_clockwise()
     point_c = point_b.from_transform(transform)
     transform = transform.rotate_90_clockwise()
@@ -82,7 +36,6 @@ for point_a in tree_coords:
     d_exists = point_d.in_grid_bounds(grid) and grid[point_d.y][point_d.x] == "#"
 
     if b_exists and c_exists and d_exists:
-      print(f"Found square: A{point_a} B{point_b} C{point_c} D{point_d}")
       squares_found += 1
 
 

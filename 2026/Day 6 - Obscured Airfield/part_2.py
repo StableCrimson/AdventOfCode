@@ -4,33 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
 
-
-@dataclass
-class Vector[T: (int, float)]:
-  x: T
-  y: T
-
-  @classmethod
-  def from_points(cls, a: Point[T], b: Point[T]) -> "Vector[T]":
-    return cls(b.x - a.x, b.y - a.y)
-
-  def __str__(self) -> str:
-    return f"[{self.x}, {self.y}]"
-
-  def __eq__(self, other) -> bool:
-    return self.x == other.x and self.y == other.y
-
-
-@dataclass
-class Point[T: (int, float)]:
-  x: T
-  y: T
-
-  def from_transform(self, vec: Vector[T]) -> "Point[T]":
-    return Point(self.x + vec.x, self.y + vec.y)
-
-  def __str__(self) -> str:
-    return f"({self.x}, {self.y})"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import Point, Vector
 
 
 @dataclass
@@ -65,9 +40,6 @@ class Lights:
 
   def neighbors(self, light) -> set[str]:
     return self.light_map[light]
-
-  def labelled_neighbors(self, light: str) -> set[str]:
-    return {neighbor for neighbor in self.light_map[light] if neighbor in self.grid}
 
   def unlabelled_neighbors(self, light: str) -> set[str]:
     return {neighbor for neighbor in self.light_map[light] if neighbor not in self.grid}
