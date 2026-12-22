@@ -18,6 +18,56 @@ def triangular_root(x: int) -> float:
 
 
 @dataclass
+class Grid[T]:
+  _data: list[list[T]]
+
+  @property
+  def columns(self) -> int:
+    return len(self._data[0])
+
+  @property
+  def rows(self) -> int:
+    return len(self)
+
+  def __init__(self, data: list[list[T]]):
+
+    self._data = []
+    last_len = -1
+
+    for row in data:
+      if last_len == -1:
+        last_len = len(row)
+
+      if len(row) != last_len:
+        raise ValueError("cannot construct grid where rows are not all the same width")
+
+      self._data.append([x for x in row])
+
+  def __getitem__(self, key):
+    if isinstance(key, int):
+      return self._data[key]
+
+    return NotImplemented
+
+  def __setitem__(self, key, value):
+    if isinstance(key, int):
+      self._data[key] = value.copy()
+    elif isinstance(key, Point):
+      self._data[key.y][key.x] = value
+    else:
+      return NotImplemented
+
+  def __len__(self):
+    return len(self._data)
+
+  def in_bounds(self, x: int, y: int) -> bool:
+    if x >= self.columns or x < 0:
+      return False
+
+    return y < self.rows and y >= 0
+
+
+@dataclass
 class Vector[T: (int, float)]:
   x: T
   y: T
@@ -59,12 +109,8 @@ class Point[T: (int, float)]:
   def distance(self, other: Self) -> float:
     return math.sqrt((self.x - other.x) ** 2 + (self.y - other.y) ** 2)
 
-  # TODO
-  def in_grid_bounds(self, grid: list[list[str]]) -> bool:
-    if self.x < 0 or self.x >= len(grid[0]):
-      return False
-
-    return self.y >= 0 and self.y < len(grid)
+  def in_grid_bounds(self: Point[int], grid: Grid) -> bool:
+    return grid.in_bounds(self.x, self.y)
 
   def from_transform(self, vec: Vector[T]) -> Point[T]:
     return Point(self.x + vec.x, self.y + vec.y)
@@ -74,8 +120,21 @@ class Point[T: (int, float)]:
     dy = (other.y - self.y) / 2
     return Point(int(self.x + dx), int(self.y + dy))
 
+  def normalize_pair(self, other: Self):
+    """
+    Given 2 points, inscribe a rectangle with them and return the
+    bottom left and top right corners.
+    """
+    return Point(min(self.x, other.x), min(self.y, other.y)), Point(
+      max(self.x, other.x), max(self.y, other.y)
+    )
+
   def __str__(self) -> str:
     return f"({self.x}, {self.y})"
+
+  def __iter__(self):
+    yield self.x
+    yield self.y
 
 
 class Matrix:
