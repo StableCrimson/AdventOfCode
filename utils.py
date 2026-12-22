@@ -8,6 +8,15 @@ from dataclasses import dataclass
 from typing import Self
 
 
+def tri(n: float) -> float:
+  """Calulate the `n`th triangular number"""
+  return (n * (n + 1)) / 2
+
+
+def triangular_root(x: int) -> float:
+  return (-1 + math.sqrt(1 + (8 * x))) / 2
+
+
 @dataclass
 class Vector[T: (int, float)]:
   x: T
