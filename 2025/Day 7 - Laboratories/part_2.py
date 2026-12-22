@@ -1,41 +1,42 @@
-from pathlib import Path
-from typing import List, Tuple
+import sys
 from functools import cache
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import Grid, Point
 
 script_dir = Path(__file__).parent
 
-with open(script_dir / 'input.txt') as f:
-  grid = [[c for c in line.strip()] for line in f.readlines()]
+with open(script_dir / "input.txt") as f:
+  grid = Grid([[c for c in line.strip()] for line in f])
+
 
 @cache
 def num_unique_paths(x: int, y: int) -> int:
 
-  width = len(grid[0])
-  height = len(grid)
-
   # Coordinate is not a valid path
-  if x < 0 or x >= width or y < 0 or y >= height:
+  if not grid.in_bounds(x, y):
     return 0
 
   # This path has left the grid
-  if y + 1 == height:
+  if y + 1 == grid.rows:
     return 1
 
   # Calculate the left and right subtrees of this splitter
-  if grid[y+1][x] == '^':
-    return num_unique_paths(x-1, y+1) + num_unique_paths(x+1, y+1)
-  
+  if grid[y + 1][x] == "^":
+    return num_unique_paths(x - 1, y + 1) + num_unique_paths(x + 1, y + 1)
+
   # Not invalid, still in the grid, and not a splitter, just propogate
-  return num_unique_paths(x, y+1)
+  return num_unique_paths(x, y + 1)
 
 
-def get_emitter_position(grid: List[List[str]]) -> Tuple[int, int]:
-  for y in range(len(grid)):
-    for x in range(len(grid[0])):
-      if grid[y][x] == 'S':
-        return x, y
-      
-  raise RuntimeError('Emitter was not found in the grid!')
+def get_emitter_position(grid: Grid) -> Point[int]:
+  for y in range(grid.rows):
+    for x in range(grid.columns):
+      if grid[y][x] == "S":
+        return Point(x, y)
+
+  raise RuntimeError("Emitter was not found in the grid!")
 
 
 print(num_unique_paths(*get_emitter_position(grid)))

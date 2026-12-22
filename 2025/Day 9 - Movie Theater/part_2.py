@@ -1,23 +1,16 @@
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Self, List
+from typing import Self
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import Point
 
 script_dir = Path(__file__).parent
 
 # NOTE: This should _only_ be used with the test data!
 # The actual problem input is too large
 SHOW_WORK = False
-
-
-@dataclass
-class Point:
-  x: int
-  y: int
-
-  def normalize_pair(self, other: Self):
-    return Point(min(self.x, other.x), min(self.y, other.y)), Point(
-      max(self.x, other.x), max(self.y, other.y)
-    )
 
 
 @dataclass
@@ -58,7 +51,7 @@ class Rect:
     return Point(self.upper_left.x + dx, self.upper_left.y + dy)
 
   def is_valid_rectangle(
-    self, map: list[str], horizontal_edges: List[Edge], vertical_edges: List[Edge]
+    self, map: list[str], horizontal_edges: list[Edge], vertical_edges: list[Edge]
   ) -> bool:
 
     left = self.upper_left.x
@@ -126,11 +119,9 @@ class Rect:
       return False
 
     # Looking left
-    if not any(cell in ["#", "X"] for cell in row[sample_point.x + 1 :]):
-      return False
+    return any(cell in ["#", "X"] for cell in row[sample_point.x + 1 :])
 
     # TODO: Implement vertical check
-    return True
 
 
 greatest_rect = None

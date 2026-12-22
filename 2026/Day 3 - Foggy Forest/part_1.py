@@ -2,12 +2,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from utils import Point, Vector
+from utils import Grid, Point, Vector
 
 script_dir = Path(__file__).parent
 
 with open(script_dir / "input.txt") as f:
-  grid = [list(line.strip()) for line in f]
+  grid = Grid([list(line.strip()) for line in f])
 
 tree_coords: list[Point] = []
 
@@ -34,7 +34,7 @@ for row_idx in range(len(grid[0])):
       dist = top_right.x - top_left.x
 
       # Bottom corners would be outside grid, stop checking
-      if top_left.y + dist > len(grid) - 1:
+      if top_left.y + dist >= grid.rows:
         continue
 
       bottom_left = top_left.from_transform(Vector(0, dist))

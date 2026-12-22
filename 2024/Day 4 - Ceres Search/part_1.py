@@ -1,32 +1,16 @@
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from utils import Grid
 
 script_dir = Path(__file__).parent
 
-grid = []
-TARGET = 'XMAS'
+TARGET = "XMAS"
 
-with open(script_dir / 'input.txt') as f:
-  lines = f.readlines()
-  
-  for line in lines:
-    grid.append(line.strip()) # Trimming off the whitespace
+with open(script_dir / "input.txt") as f:
+  grid = Grid([list(line.strip()) for line in f])
 
-x_size = len(grid[0])
-y_size = len(grid)
-
-# Check if the next spot we want to check is going to be within the bounds of the grid
-def next_step_in_bounds(x, y, x_step, y_step) -> bool:
-
-  next_x = x + x_step
-  next_y = y + y_step
-
-  if next_x < 0 or next_x >= x_size:
-    return False
-  
-  if next_y < 0 or next_y >= y_size:
-    return False
-  
-  return True
 
 def find_match(index, x, y, x_step, y_step) -> int:
 
@@ -38,31 +22,35 @@ def find_match(index, x, y, x_step, y_step) -> int:
   if grid[y][x] == TARGET[-1]:
     return 1
 
+  next_x = x + x_step
+  next_y = y + y_step
+
   # We matched and it's not the last character, but will the next spot be out of bounds?
-  if not next_step_in_bounds(x, y, x_step, y_step):
+  if not grid.in_bounds(next_x, next_y):
     return 0
-  
+
   # Nope! It's in bounds, so let's check it next
-  return find_match(index+1, x+x_step, y+y_step, x_step, y_step)
-  
+  return find_match(index + 1, next_x, next_y, x_step, y_step)
+
+
 def search_grid() -> int:
 
   matches = 0
 
-  for x in range(x_size):
-    for y in range(y_size):
-
-      matches += find_match(0, x, y, -1,  0) # Left
-      matches += find_match(0, x, y,  1,  0) # Right
-      matches += find_match(0, x, y,  0, -1) # Up
-      matches += find_match(0, x, y,  0,  1) # Down
+  for x in range(grid.rows):
+    for y in range(grid.columns):
+      matches += find_match(0, x, y, -1, 0)  # Left
+      matches += find_match(0, x, y, 1, 0)  # Right
+      matches += find_match(0, x, y, 0, -1)  # Up
+      matches += find_match(0, x, y, 0, 1)  # Down
 
       # Diagonal
       matches += find_match(0, x, y, -1, -1)
-      matches += find_match(0, x, y, -1,  1)
-      matches += find_match(0, x, y,  1, -1)
-      matches += find_match(0, x, y,  1,  1)
+      matches += find_match(0, x, y, -1, 1)
+      matches += find_match(0, x, y, 1, -1)
+      matches += find_match(0, x, y, 1, 1)
 
   return matches
+
 
 print(search_grid())
